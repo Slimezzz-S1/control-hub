@@ -1,10 +1,42 @@
 @import "tailwindcss";
 
+@font-face {
+    font-family: "Saira";
+    src: url("./assets/fonts/Saira-VariableFont_wdth,wght.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 50% 125%;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Saira";
+    src: url("./assets/fonts/Saira-Italic-VariableFont_wdth,wght.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 50% 125%;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Datatype";
+    src: url("./assets/fonts/Datatype-VariableFont_wdth,wght.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 50% 150%;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
-	font-family:
-		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
-		sans-serif;
-	margin: auto;
-	max-width: 38rem;
-	padding: 2rem;
+	--accent : red;
+}
+
+@theme inline {
+	--color-accent : var(--accent);
+	--font-saira: "Saira", sans-serif;
+    --font-datatype: "Datatype", monospace;
+}
+
+body {
+	font-family: "Saira", monospace;
 }
