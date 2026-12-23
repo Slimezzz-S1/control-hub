@@ -39,4 +39,5 @@
 
 body {
 	font-family: "Saira", monospace;
+	@apply w-screen h-screen
 }
