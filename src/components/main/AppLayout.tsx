@@ -5,7 +5,7 @@ import Sidebar from "./Sidebar";
 
 export default function AppLayout() {
 	return (
-		<div className="grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] *:border w-full h-screen">
+		<div className="grid grid-cols-[auto_1fr] grid-rows-[auto_1fr] w-full h-screen gap-1">
 			<Header className="col-span-2" />
 
 			<Sidebar />

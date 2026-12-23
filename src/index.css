@@ -29,15 +29,19 @@
 
 :root {
 	--accent : red;
+	--background: #121212;
+	--foreground: #fefefe;
 }
 
 @theme inline {
 	--color-accent : var(--accent);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
 	--font-saira: "Saira", sans-serif;
     --font-datatype: "Datatype", monospace;
 }
 
 body {
 	font-family: "Saira", monospace;
-	@apply w-screen h-screen
+	@apply w-screen h-screen bg-background text-foreground
 }

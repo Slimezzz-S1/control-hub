@@ -1,7 +1,5 @@
 import { HashRouter, Route, Routes } from "react-router"
 import AppLayout from "./components/main/AppLayout"
-import HomePage from "./pages/Home"
-import CreditsPage from "./pages/Credits"
 import pages from "./constants/pages"
 
 export default function App() {
