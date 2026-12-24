@@ -10,7 +10,7 @@ export default function AppLayout() {
 
 			<Sidebar />
 			
-			<div className="">
+			<div className="p-2">
 				<Suspense fallback={null}>
 					<Outlet />
 				</Suspense>

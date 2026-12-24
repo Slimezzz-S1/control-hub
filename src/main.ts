@@ -15,7 +15,7 @@ const createWindow = () => {
 		width: 1280,
 		height: 768,
 		webPreferences: {
-		preload: path.join(__dirname, 'preload.cjs'),
+			preload: path.join(__dirname, 'preload.cjs'),
 		},
 	})
 
@@ -29,7 +29,7 @@ const createWindow = () => {
 	}
 
 	// Open the DevTools.
-	// mainWindow.webContents.openDevTools()
+	mainWindow.webContents.openDevTools()
 }
 
 protocol.registerSchemesAsPrivileged([

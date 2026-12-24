@@ -2,8 +2,10 @@ import icon from "@/lib/Icon"
 import { lazy, ReactNode } from "react"
 import HomeIcon from "@/assets/icons/pages/akar-icons--home-alt1.svg?react"
 import CreditsIcon from "@/assets/icons/pages/akar-icons--paper.svg?react"
+import CipherIcon from "@/assets/icons/pages/biskit--convert-shape.svg?react"
 
 import HomePage from "@/pages/Home"
+import CipherPage from "@/pages/Cipher"
 const CreditsPage = lazy(() => import("@/pages/Credits"))
 const NotFoundPage =  lazy(() => import("@/pages/NotFound"))
 
@@ -48,6 +50,14 @@ const pages : Page[] = [
 		name : "credits",
 		Icon : CreditsIcon,
 		Component : <CreditsPage />
+	},
+	{
+		type : "base",
+		route : "/cipher",
+		label : "Cipher",
+		name : "cipher",
+		Icon : CipherIcon,
+		Component : <CipherPage />
 	}
 ] as const
 
