@@ -13,7 +13,7 @@ export default function Sidebar() {
 					const route = page.type === "main" ? "/" : page.route
 
 					return (
-						<button className={"flex flex-col items-center border-3 rounded-lg p-1 " + (location.pathname === route ? "bg-foreground text-background border-foreground" : "bg-transparent text-foreground")} onClick={() => navigate(route)}>
+						<button key={page.name} className={"flex flex-col items-center border-3 rounded-lg p-1 " + (location.pathname === route ? "bg-foreground text-background border-foreground" : "bg-transparent text-foreground")} onClick={() => navigate(route)}>
 							{page.Icon && (
 								<page.Icon className="w-7 aspect-square" />
 							)}
