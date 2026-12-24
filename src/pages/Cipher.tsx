@@ -2,6 +2,9 @@ import CopyButton from "@/components/CopyButton"
 import { ComponentProps, ReactNode, useEffect, useMemo, useState } from "react"
 import Select from "react-select"
 import { twMerge } from "tailwind-merge"
+import morseCodeJson from "@/constants/morse-code.json"
+
+const morseCode : Record<string, string> = morseCodeJson
 
 interface Cipher {
 	name : string
@@ -19,6 +22,11 @@ const ciphers = [
 		name : "vigenere-cipher",
 		label : "Vigenère Cipher",
 		Component : <VigenereCipher />
+	},
+	{
+		name : "morse-code",
+		label : "Morse Code",
+		Component : <MorseCode />
 	}
 ] as const satisfies Cipher[]
 
@@ -52,11 +60,11 @@ interface ResultProps extends ComponentProps<"div"> {
 function Result({ result, className, ...rest } : ResultProps) {
 	return (
 		<div className={twMerge("border p-3 rounded-lg", className)} {...rest}>
-			<p>
+			<p className="text-2xl font-bold">
 				result :
 			</p>
 
-			<p>
+			<p className="text-2xl min-h-[1.5em]">
 				{result}
 			</p>
 
@@ -71,15 +79,15 @@ interface ErrorProps extends ComponentProps<"div"> {
 
 function Error({ errorText, className, ...rest } : ErrorProps) {
 	return (
-		<div className={twMerge("", className)} {...rest}>
+		<div className={twMerge("border-2 rounded-lg border-red-500 p-2", className)} {...rest}>
 			{typeof errorText === "string" ? (
 				<p>
 					{errorText}
 				</p>
 			) : (
-				<ol className="list-decimal ml-4">
-					{errorText.map((error) => (
-						<li>
+				<ol className="list-decimal ml-4 flex flex-col">
+					{errorText.map((error, index) => (
+						<li key={"error-" + index}>
 							{error}
 						</li>
 					))}
@@ -121,31 +129,35 @@ function CaesarCipher() {
 function VigenereCipher() {
 	const [text, setText] = useState<string>("")
 	const [keyword, setKeyword] = useState<string>("")
-	const [errors, setErrors] = useState<string[]>([])
+	const [errors, setErrors] = useState<string | null>("")
+	const [includeNonCharacters, setIncludeNonCharacters] = useState<boolean>(false)
 	const result = useMemo<string>(() => {
-		setErrors([])
+		setErrors(null)
 
 		let keywordIndex : number = 0
 		let result : string = ""
 
 		if (!keyword) {
-			setErrors(prev => [...prev, "Keyword is empty!"])
+			setErrors("Keyword is empty!")
 			return ""
 		}
 
 		if (keyword.length < 2) {
-			setErrors(prev => [...prev, "Keyword must be at least 2 characters long!"])
+			setErrors("Keyword must be at least 2 characters long!")
 			return ""
 		}
 
 		if (!/^[A-Za-z]+$/.test(keyword)) {
-			setErrors(prev => [...prev, "Keyword contains illegal character!"])
+			setErrors("Keyword contains illegal character!")
 			return ""
 		}
-
+		
 		for (const char of text) {
 			if (!/^[A-Za-z]+$/.test(char)) {
 				result += char
+				if (includeNonCharacters) {
+					keywordIndex += 1
+				}
 				continue
 			}
 
@@ -155,7 +167,7 @@ function VigenereCipher() {
 		}
 
 		return result
-	}, [text, keyword])
+	}, [text, keyword, includeNonCharacters])
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -167,11 +179,34 @@ function VigenereCipher() {
 				<input className="border rounded-lg px-2 py-1" type="text" value={text} onInput={(e) => setText(e.currentTarget.value)} />
 
 				<input className="border rounded-lg px-2 py-1" type="text" value={keyword} onInput={(e) => setKeyword(e.currentTarget.value)} />
+
+				<button className="border" onClick={() => setIncludeNonCharacters(!includeNonCharacters)}>
+					include non characters?
+				</button>
 			</div>
 
 			<Result result={result} />
 
-			{errors.length > 0 && <Error errorText={errors} />}
+			{errors && <Error errorText={errors} />}
+		</div>
+	)
+}
+
+function MorseCode() {
+	const [text, setText] = useState<string>("")
+	const result = useMemo<string>(() => {
+		return [...text].map((char) => {
+			if (char === " ") return "/"
+
+			if (/^[A-Za-z0-9@"/'+=:&()!?,.]+$/.test(char)) return morseCode[char.toLowerCase()]
+		}).join(" ")
+	}, [text])
+
+	return (
+		<div className="flex flex-col gap-4">
+			<input className="border rounded-lg px-2 py-1" type="text" value={text} onInput={(e) => setText(e.currentTarget.value)} />
+
+			<Result result={result} />
 		</div>
 	)
 }
