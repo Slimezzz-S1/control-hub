@@ -27,6 +27,11 @@ const ciphers = [
 		name : "morse-code",
 		label : "Morse Code",
 		Component : <MorseCode />
+	},
+	{
+		name : "railway-cipher",
+		label : "Railway Cipher",
+		Component : <RailwayCipher />
 	}
 ] as const satisfies Cipher[]
 
@@ -128,27 +133,27 @@ function CaesarCipher() {
 
 function VigenereCipher() {
 	const [text, setText] = useState<string>("")
-	const [keyword, setKeyword] = useState<string>("")
-	const [errors, setErrors] = useState<string | null>("")
+	const [rowAmountword, setrowAmountword] = useState<string>("")
+	const [error, setError] = useState<string | null>("")
 	const [includeNonCharacters, setIncludeNonCharacters] = useState<boolean>(false)
 	const result = useMemo<string>(() => {
-		setErrors(null)
+		setError(null)
 
-		let keywordIndex : number = 0
+		let rowAmountwordIndex : number = 0
 		let result : string = ""
 
-		if (!keyword) {
-			setErrors("Keyword is empty!")
+		if (!rowAmountword) {
+			setError("rowAmountword is empty!")
 			return ""
 		}
 
-		if (keyword.length < 2) {
-			setErrors("Keyword must be at least 2 characters long!")
+		if (rowAmountword.length < 2) {
+			setError("rowAmountword must be at least 2 characters long!")
 			return ""
 		}
 
-		if (!/^[A-Za-z]+$/.test(keyword)) {
-			setErrors("Keyword contains illegal character!")
+		if (!/^[A-Za-z]+$/.test(rowAmountword)) {
+			setError("rowAmountword contains illegal character!")
 			return ""
 		}
 		
@@ -156,18 +161,18 @@ function VigenereCipher() {
 			if (!/^[A-Za-z]+$/.test(char)) {
 				result += char
 				if (includeNonCharacters) {
-					keywordIndex += 1
+					rowAmountwordIndex += 1
 				}
 				continue
 			}
 
 			const char_offset = char === char.toLowerCase() ? 97 : 65
-			result += String.fromCharCode(((char.charCodeAt(0) - char_offset + keyword[keywordIndex % keyword.length].toUpperCase().charCodeAt(0) - 65) % 26) + char_offset)
-			keywordIndex += 1
+			result += String.fromCharCode(((char.charCodeAt(0) - char_offset + rowAmountword[rowAmountwordIndex % rowAmountword.length].toUpperCase().charCodeAt(0) - 65) % 26) + char_offset)
+			rowAmountwordIndex += 1
 		}
 
 		return result
-	}, [text, keyword, includeNonCharacters])
+	}, [text, rowAmountword, includeNonCharacters])
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -178,7 +183,7 @@ function VigenereCipher() {
 
 				<input className="border rounded-lg px-2 py-1" type="text" value={text} onInput={(e) => setText(e.currentTarget.value)} />
 
-				<input className="border rounded-lg px-2 py-1" type="text" value={keyword} onInput={(e) => setKeyword(e.currentTarget.value)} />
+				<input className="border rounded-lg px-2 py-1" type="text" value={rowAmountword} onInput={(e) => setrowAmountword(e.currentTarget.value)} />
 
 				<button className="border" onClick={() => setIncludeNonCharacters(!includeNonCharacters)}>
 					include non characters?
@@ -187,7 +192,7 @@ function VigenereCipher() {
 
 			<Result result={result} />
 
-			{errors && <Error errorText={errors} />}
+			{error && <Error errorText={error} />}
 		</div>
 	)
 }
@@ -207,6 +212,56 @@ function MorseCode() {
 			<input className="border rounded-lg px-2 py-1" type="text" value={text} onInput={(e) => setText(e.currentTarget.value)} />
 
 			<Result result={result} />
+		</div>
+	)
+}
+
+function RailwayCipher() {
+	const [text, setText] = useState<string>("")
+	const [rowAmount, setrowAmount] = useState<number>(0)
+	const [offset, setOffset] = useState<number>(0)
+	const [error, setError] = useState<string | null>(null)
+	const result = useMemo<string>(() => {
+		setError(null)
+		if (offset > 0) {
+			console.warn("this feature is not implemented yet")
+		}
+
+		if (rowAmount < 2) {
+			setError("rowAmount must be more than one!")
+			return ""
+		}
+
+		let result : string[][] = Array.from({ length : rowAmount }).map(() => Array(text.length).fill(""))
+
+		let j : number = (0 + offset) % rowAmount
+		let step : number = 1
+		for (let i : number = 0; i < text.length; i++) {
+			result[j][i] = text[i]
+
+			if (j === 0) {
+				step = 1
+			} else if (j == rowAmount - 1) {
+				step = -1
+			}
+
+			j += step
+		}
+
+		return result.flat().filter((item) => item !== "").join("")
+	}, [text, rowAmount, offset])
+
+	return (
+		<div className="flex flex-col gap-4">
+			<div className="border flex flex-col rounded-lg p-3 gap-2">
+				<input className="border rounded-lg px-2 py-1" type="text" value={text} onInput={(e) => setText(e.currentTarget.value)} />
+				<input className="border rounded-lg px-2 py-1" type="number" value={rowAmount} onInput={(e) => setrowAmount(Number(e.currentTarget.value))} />
+				<input className="border rounded-lg px-2 py-1" type="number" value={offset} onInput={(e) => setOffset(Number(e.currentTarget.value))} />
+			</div>
+
+			<Result result={result} />
+
+			{error && <Error errorText={error} />}
 		</div>
 	)
 }
