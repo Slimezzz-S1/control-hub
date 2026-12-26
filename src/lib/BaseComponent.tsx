@@ -1,3 +1,8 @@
-import { ComponentProps } from "react"
+import { ComponentProps, ElementType } from "react"
 
-export default interface BaseComponent extends ComponentProps<"div"> {}
+type BaseComponent<T extends ElementType> = ComponentProps<T> & {
+	overrideClassName? : boolean
+	overrideStyle? : boolean
+}
+
+export default BaseComponent

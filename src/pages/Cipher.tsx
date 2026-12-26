@@ -1,8 +1,10 @@
 import CopyButton from "@/components/CopyButton"
-import { ComponentProps, ReactNode, useEffect, useMemo, useState } from "react"
+import { ComponentProps, ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import Select from "react-select"
 import { twMerge } from "tailwind-merge"
 import morseCodeJson from "@/constants/morse-code.json"
+import { animate } from "animejs"
+import useMergedRefs from "@/lib/useMergedRefs"
 
 const morseCode : Record<string, string> = morseCodeJson
 
@@ -10,6 +12,7 @@ interface Cipher {
 	name : string
 	label : string
 	Component : ReactNode
+	description? : string
 }
 
 const ciphers = [
@@ -82,9 +85,22 @@ interface ErrorProps extends ComponentProps<"div"> {
 	errorText : string | string[]
 }
 
-function Error({ errorText, className, ...rest } : ErrorProps) {
+function Error({ errorText, className, ref, ...rest } : ErrorProps) {
+	const rootRef = useRef<HTMLDivElement | null>(null)
+
+	useEffect(() => {
+		if (!rootRef.current) return
+
+		animate(rootRef.current, {
+			opacity : ["0", "1"],
+			y : ["-100%", "0"],
+			duration : 600,
+			ease : "outExpo"
+		})
+	}, [])
+
 	return (
-		<div className={twMerge("border-2 rounded-lg border-red-500 p-2", className)} {...rest}>
+		<div ref={useMergedRefs([rootRef, ref])} className={twMerge("border-2 rounded-lg border-red-500 p-2", className)} {...rest}>
 			{typeof errorText === "string" ? (
 				<p>
 					{errorText}
@@ -143,17 +159,17 @@ function VigenereCipher() {
 		let result : string = ""
 
 		if (!rowAmountword) {
-			setError("rowAmountword is empty!")
+			setError("the row amount is empty!")
 			return ""
 		}
 
 		if (rowAmountword.length < 2) {
-			setError("rowAmountword must be at least 2 characters long!")
+			setError("the row amount must be at least 2 characters long!")
 			return ""
 		}
 
 		if (!/^[A-Za-z]+$/.test(rowAmountword)) {
-			setError("rowAmountword contains illegal character!")
+			setError("the row amount contains illegal character!")
 			return ""
 		}
 		
@@ -228,7 +244,7 @@ function RailwayCipher() {
 		}
 
 		if (rowAmount < 2) {
-			setError("rowAmount must be more than one!")
+			setError("the row amount must be more than one!")
 			return ""
 		}
 
@@ -255,7 +271,7 @@ function RailwayCipher() {
 		<div className="flex flex-col gap-4">
 			<div className="border flex flex-col rounded-lg p-3 gap-2">
 				<input className="border rounded-lg px-2 py-1" type="text" value={text} onInput={(e) => setText(e.currentTarget.value)} />
-				<input className="border rounded-lg px-2 py-1" type="number" value={rowAmount} onInput={(e) => setrowAmount(Number(e.currentTarget.value))} />
+				<input className="border rounded-lg px-2 py-1" type="number" value={rowAmount} onInput={(e) => setrowAmount(Number(e.currentTarget.value))} min={0} />
 				<input className="border rounded-lg px-2 py-1" type="number" value={offset} onInput={(e) => setOffset(Number(e.currentTarget.value))} />
 			</div>
 
