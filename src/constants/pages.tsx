@@ -1,4 +1,4 @@
-import icon from "@/lib/Icon"
+import icon from "@/lib/icon"
 import { lazy, ReactNode } from "react"
 import HomeIcon from "@/assets/icons/pages/akar-icons--home-alt1.svg?react"
 import CreditsIcon from "@/assets/icons/pages/akar-icons--paper.svg?react"
@@ -39,6 +39,7 @@ const pages : Page[] = [
 		label : "home",
 		name : "home",
 		Icon : HomeIcon,
+		description : "test",
 		Component : <HomePage />
 	},
 	{
@@ -50,6 +51,7 @@ const pages : Page[] = [
 		route : "/credits",
 		label : "Credits",
 		name : "credits",
+		description : "test",
 		Icon : CreditsIcon,
 		Component : <CreditsPage />
 	},
@@ -58,6 +60,7 @@ const pages : Page[] = [
 		route : "/cipher",
 		label : "Cipher",
 		name : "cipher",
+		description : "test",
 		Icon : CipherIcon,
 		Component : <CipherPage />
 	},
@@ -66,6 +69,7 @@ const pages : Page[] = [
 		route : "/calculator",
 		label : "Calculator",
 		name : "calculator",
+		description : "test",
 		Icon : CalculatorIcon,
 		Component : <CalculatorPage />
 	}

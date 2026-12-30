@@ -1,7 +1,7 @@
-import BaseComponent from "@/lib/BaseComponent"
+import BaseComponent from "@/lib/baseComponent"
 import { twMerge } from "tailwind-merge"
 
-interface HeaderProps extends BaseComponent {}
+interface HeaderProps extends BaseComponent<"div"> {}
 
 export default function Header({ className, style, ...rest } : HeaderProps) {
 	return (

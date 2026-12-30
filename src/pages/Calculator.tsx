@@ -29,7 +29,7 @@ const BUTTONS = [
 	".",
 	"=",
 	"+"
-]
+] as const satisfies (string | number)[]
 
 type Operator = (typeof OPERATORS)[number]
 
@@ -39,13 +39,12 @@ function isOperator(value : any): value is Operator {
 	return (OPERATORS as readonly string[]).includes(value)
 }
 
-
 function executeOperation(a: number, b: number, operator: Operator): number | string {
     switch (operator) {
         case "+": return a + b
         case "-": return a - b
         case "*": return a * b
-        case "/": return b === 0 ? "Cannot divide by zero" : a / b
+        case "/": return (a === 0 || b === 0) ? "Cannot divide by zero" : a / b
         default:
             throw new TypeError(`invalid operator: ${String(operator)}`)
     }
@@ -53,7 +52,7 @@ function executeOperation(a: number, b: number, operator: Operator): number | st
 
 function calculateSequences(sequence: SequenceItem[]): number | string {
     let total = 0
-    let oper: Operator | null = null
+    let oper : Operator | null = null
     let currentText = ""
 
     const apply = (): string | null => {
