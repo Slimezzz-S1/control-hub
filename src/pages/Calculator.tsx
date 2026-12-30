@@ -1,3 +1,4 @@
+import isStringNumeric from "@/lib/isStringNumeric"
 import { useState } from "react"
 
 const OPERATORS = [
@@ -10,8 +11,8 @@ const OPERATORS = [
 const BUTTONS = [
 	"",
 	"",
-	"",
 	"C",
+	"CE",
 	7,
 	8,
 	9,
@@ -95,7 +96,7 @@ export default function CalculatorPage() {
 	const [error, setError] = useState<string | null>(null)
 	const display = sequence.length > 0
     ? sequence.join("")
-    : (error ?? result ?? "0")
+    : (error ?? result ?? "...")
 
 	const handleCalculate = () => {
 		if (sequence.length === 0) return
@@ -128,12 +129,23 @@ export default function CalculatorPage() {
 				setResult(null)
 				return
 			}
-	
+
+			const lastItem = sequence.at(-1)
+
+			if (isOperator(lastItem) && lastItem === value) {
+				return
+			}
+
+			if (isOperator(lastItem)) {
+				setSequence(prev => [...prev.slice(0, -1), value])
+				return
+			}
+
 			setSequence(prev => [...prev, value])
 			return
 		}
 	
-		if (typeof value === "number" && value < 10 && Number.isFinite(value)) {
+		if (typeof value === "number" || isStringNumeric(value)) {
 			if (sequence.length === 0) setResult(null)
 	
 			setSequence(prev => [...prev, value])
@@ -141,6 +153,14 @@ export default function CalculatorPage() {
 		}
 	
 		console.warn("unknown item :", value)
+	}
+
+	const removeLastSequenceItem = () => {
+		if (result) {
+			clearAll()
+		}
+
+		setSequence(prev => prev.slice(0, -1))
 	}
 
 	const clearAll = () => {
@@ -152,7 +172,7 @@ export default function CalculatorPage() {
 	const handleButtonInput = (value : any) => {
 		switch (true) {
 			case isOperator(value):
-			case typeof value === "number" && value < 10 && Number.isFinite(value):
+			case typeof value === "number" || isStringNumeric(value):
 				addSequenceItem(value)
 				break
 			case value === "C":
@@ -164,20 +184,51 @@ export default function CalculatorPage() {
 			case value === ".":
 				addSequenceItem(value)
 				break
+			case value === "CE":
+				removeLastSequenceItem()
+				break
 			default:
 				console.warn("unknown input :", value)
+				break
+		}
+	}
+
+	const handleKeyDown = (e : React.KeyboardEvent<HTMLDivElement>) => {
+		if (isStringNumeric(e.key)) {
+			handleButtonInput(Number(e.key))
+			return
+		}
+
+		switch (e.key.toLowerCase()) {
+			case "escape":
+				handleButtonInput("C")
+				break
+			case "backspace":
+				handleButtonInput("CE")
+				break
+			case "enter":
+				handleButtonInput("=")
+				break
+			case ".":
+			case "+":
+			case "-":
+			case "*":
+			case "/":
+				handleButtonInput(e.key)
+			default:
+				break
 		}
 	}
 
 	return (
-		<section className="flex flex-col gap-4">
-			<div className="border p-2">
+		<section className="flex flex-col gap-4" tabIndex={0} onKeyDown={handleKeyDown}>
+			<div className="border p-2 rounded-lg">
 				{display}
 			</div>
 
-			<div className="grid grid-cols-4">
+			<div className="grid grid-cols-4 gap-1">
 				{BUTTONS.map((button, index) => (
-					<div key={`button-${index}-${button}`} className="border p-1" onClick={() => handleButtonInput(button)}>
+					<div key={`button-${index}-${button}`} className="border p-1 rounded-lg text-center select-none" onClick={() => handleButtonInput(button)}>
 						{button}
 					</div>
 				))}
